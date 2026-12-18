@@ -90,7 +90,19 @@ git clone https://github.com/pinion05/dsh-3d-viewer.git ~/dsh-3d-viewer
 2. In the profile directory: `pnpm install`
 3. `systemctl --user restart dsh-web`, then hard-refresh the browser.
 
-<sub>If `dsh-better-sidebar` is installed: its editor holds every file address at the `extension` band, which is why other previews can be shadowed. This plugin registers its own tab type with whole-address globs (`dsh-resource://file/**/*.glb`, …) that outrank it for 3D files.</sub>
+### Together with `dsh-better-sidebar`
+
+`dsh-better-sidebar`'s editor claims **every** file address (`dsh-resource://file/**`) at the `extension` band, which is why it shows "This file type cannot be previewed" for models. DSH ranks the types claiming an address by **band → matched-pattern length → registration order**, so this plugin does not disable anything — it simply outranks that editor for 3D suffixes:
+
+| Tab type | Pattern (matched length) | Band | Gets `.glb`? |
+|---|---|---|---|
+| **dsh-3d-viewer** `3d-model` | `dsh-resource://file/**/*.glb` (28) | extension | **yes — longer pattern wins** |
+| better-sidebar editor | `dsh-resource://file/**` (22) | extension | only when no 3D viewer is registered |
+| built-in document preview | `dsh-resource://file/[\s\S]+` | fallback | no — lower band |
+
+better-sidebar itself hands a file to the native surface whenever the first candidate is not its editor, so every other file keeps opening exactly as before.
+
+<sub>Already-open editor tabs keep the type chosen at open time — close and reopen the model once after installing.</sub>
 
 ## 🖱 Usage
 
