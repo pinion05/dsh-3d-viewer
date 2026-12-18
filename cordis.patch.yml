@@ -1,0 +1,6 @@
+# Bundle patch: one Host row named after the package. The Client half activates
+# with the row and registers itself into the document preview.
+- insert:
+    - id: 3d-viewer
+      name: '@local/dsh-3d-viewer'
+      config: {}

@@ -1,0 +1,73 @@
+{
+  "name": "@local/dsh-3d-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D model viewer for the DSH Web GUI: opens GLB, GLTF, OBJ, STL, PLY, FBX, DAE, 3MF, VOX, PCD, XYZ and 3DS files in the right Sidebar document preview, rendered with three.js.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/smoke.mjs && node test/samples.mjs",
+    "test:samples": "node test/samples.mjs",
+    "samples": "node scripts/fetch-samples.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "client.3d.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "icon": "icon.svg",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-workspace-files",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "3d",
+    "viewer",
+    "threejs",
+    "gltf",
+    "obj",
+    "stl"
+  ],
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pinion05/dsh-3d-viewer.git"
+  },
+  "homepage": "https://github.com/pinion05/dsh-3d-viewer#readme",
+  "bugs": {
+    "url": "https://github.com/pinion05/dsh-3d-viewer/issues"
+  }
+}

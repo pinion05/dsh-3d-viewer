@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "3D model viewer",
+    "description": "Previews 3D model files in the right Sidebar document preview: GLB, GLTF, OBJ, STL, PLY, FBX, DAE, 3MF, VOX, PCD, XYZ and 3DS, rendered with three.js. Open a model from the workspace file tree, a chat file reference, or a deliverable's Open action and the 3D viewer opens automatically; the preview's viewer menu lists it under Open with. Drag to orbit, right-drag to pan, scroll to zoom. The toolbar toggles auto-rotate, wireframe, the grid, animation playback, and a details card with mesh, vertex and triangle counts and the model size. glTF side files (buffers, textures), OBJ material libraries and their textures are read from the model's folder and watched for changes; Draco and Meshopt compressed glTF load without downloads. Not supported yet: KTX2 compressed textures, STEP and IGES, and textures outside the model's folder for FBX and DAE. Files above the workspace file read cap (32 MB by default) are refused by the preview. The viewer is read-only: it registers no model tool and changes no files.",
+    "detail": "docs/DETAIL.md"
+  }
+}

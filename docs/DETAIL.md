@@ -1,0 +1,1 @@
+![A 3D model preview in the right Sidebar: an isometric cube on a ground grid, a floating toolbar with reset, auto-rotate, wireframe, grid, animation and details controls, and a details card with model statistics](preview.svg)

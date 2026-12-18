@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- Isometric cube: one subject, three flat faces, readable at row size in both themes. -->
+  <polygon points="18,6.5 29,12.75 18,19 7,12.75" fill="#7fb0dc"/>
+  <polygon points="7,12.75 18,19 18,30.5 7,24.25" fill="#4a7fb5"/>
+  <polygon points="29,12.75 18,19 18,30.5 29,24.25" fill="#33629a"/>
+  <!-- A soft highlight edge keeps the top face legible on dark tiles. -->
+  <polyline points="7,12.75 18,6.5 29,12.75" fill="none" stroke="#a9cbe8" stroke-width="1" stroke-linejoin="round"/>
+</svg>
