@@ -160,6 +160,8 @@ locale/             Plugin Manager titles (en, ko, zh, ja)
 - glTF 외부 버퍼·텍스처, OBJ 재질 라이브러리와 텍스처를 모델 폴더에서 읽고 변경 감시 · Draco/Meshopt 추가 다운로드 없이 디코딩
 - three.js 청크는 3D 파일을 처음 열 때만 로드, 사용하지 않을 때 GPU 사용 0, 라이트/다크 테마 연동
 
+**dsh-better-sidebar 설치 환경**: 에디터가 모든 파일을 잡지만, DSH 순위 규칙(밴드 → 매칭 패턴 길이 → 등록 순)에서 이 플러그인의 `dsh-resource://file/**/*.glb` 같은 접미사별 패턴이 더 길어 **3D 파일만 이 뷰어가 1순위**로 열립니다. 다른 파일은 그대로 에디터로 가며, 설치 후 이미 열린 모델 탭은 닫고 다시 여세요.
+
 **설치**: Plugins → Add plugin 에 `github:pinion05/dsh-3d-viewer` 입력 (빌드 산물 포함이라 빌드 불필요). 수동 설치는 위의 Manual 항목 참조.
 **한계**: KTX2 압축 텍스처·STEP/IGES 미지원, 워크스페이스 읽기 상한(기본 32 MiB) 초과 파일은 미리보기가 거부.
 
