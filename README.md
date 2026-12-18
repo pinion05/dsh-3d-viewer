@@ -12,9 +12,26 @@
 
 </div>
 
-| &nbsp; | &nbsp; |
-|:---:|---|
-| <img src="docs/screenshot.png" width="330" alt="DamagedHelmet.glb open in the DSH right Sidebar: PBR helmet on a grid, floating toolbar, details card"> | **Open a model the way you open any file** — from the workspace *Files* tree, a file reference in the chat, or a deliverable's *Open* action. The viewer claims every 3D suffix, so nothing else gets in the way.<br><br>**Orbit, pan, zoom** · auto-framed on open, zoom toward the cursor, drag to rotate, right-drag to pan.<br><br>**Floating toolbar** — reset view, auto-rotate, wireframe, grid, play animation, details.<br><br>**Details card** — format, file size, meshes, vertices, triangles, materials, textures, animations and model size.<br><br>**Side files just work** — glTF `.bin` buffers and textures, OBJ `.mtl` libraries and their textures are read from the model's folder and watched for changes; Draco and Meshopt compressed glTF decode locally with **no download**.<br><br>**Light on the page** — the three.js chunk (≈1.3 MB) loads only when the first 3D file opens, renders on demand (no GPU work while idle), follows the light/dark theme, and releases everything on close. |
+<table>
+<tr>
+<td width="360" valign="top"><img src="docs/screenshot.png" width="340" alt="DamagedHelmet.glb open in the DSH right Sidebar: PBR helmet on a grid, floating toolbar, details card"></td>
+<td valign="top">
+
+**Open a model the way you open any file** — from the workspace *Files* tree, a file reference in the chat, or a deliverable's *Open* action. The viewer claims every 3D suffix, so nothing else gets in the way.
+
+**Orbit, pan, zoom** · auto-framed on open, zoom toward the cursor, drag to rotate, right-drag to pan.
+
+**Floating toolbar** — reset view, auto-rotate, wireframe, grid, play animation, details.
+
+**Details card** — format, file size, meshes, vertices, triangles, materials, textures, animations and model size.
+
+**Side files just work** — glTF `.bin` buffers and textures, OBJ `.mtl` libraries and their textures are read from the model's folder and watched for changes; Draco and Meshopt compressed glTF decode locally with **no download**.
+
+**Light on the page** — the three.js chunk (≈1.3 MB) loads only when the first 3D file opens, renders on demand (no GPU work while idle), follows the light/dark theme, and releases everything on close.
+
+</td>
+</tr>
+</table>
 
 ## ✨ Features
 
