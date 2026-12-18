@@ -357,12 +357,14 @@ export class Viewer3D {
     this._schedule()
   }
 
+  /** Play the clip from its current time, or freeze it there (AnimationAction has no pause(): it is a flag). */
   setAnimation(enabled) {
     this._animate = enabled === true
     if (this._action) {
+      this._action.paused = !this._animate
       if (this._animate) this._action.play()
-      else this._action.pause()
     }
+    this._needsRender = true
     this._schedule()
   }
 
@@ -407,6 +409,19 @@ export class Viewer3D {
   _frame() {
     this._raf = null
     if (this._disposed) return
+    try {
+      this._step()
+    } catch (error) {
+      const message = String(error?.message ?? error)
+      if (this._reported?.has(message) !== true) {
+        (this._reported ??= new Set()).add(message)
+        console.error('[dsh-3d-viewer] frame failed:', error)
+      }
+      this._needsRender = false
+    }
+  }
+
+  _step() {
     const now = performance.now()
     const dt = Math.min((now - (this._last ?? now)) / 1000, 0.1)
     this._last = now

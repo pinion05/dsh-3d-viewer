@@ -261,6 +261,49 @@ function geometryModel(geometry) {
   return { root: new THREE.Mesh(geometry, material) }
 }
 
+/**
+ * Promote effectively opaque materials out of the transparent pass.
+ *
+ * Sketchfab and a few other exporters declare every material `alphaMode: BLEND`; three.js then
+ * draws whole objects without depth writes, so surfaces show through each other. A BLEND material
+ * whose pixels are opaque (fully transparent pixels are texture seams, under 1%) is made opaque
+ * again; anything genuinely transparent keeps its blending.
+ * @param root - the parsed model.
+ */
+export function solidifyOpaqueMaterials(root) {
+  const seen = new Set()
+  root.traverse((object) => {
+    const list = Array.isArray(object.material) ? object.material : object.material === undefined || object.material === null ? [] : [object.material]
+    for (const material of list) {
+      if (seen.has(material) || !material.transparent || (material.alphaTest ?? 0) > 0 || material.opacity < 1) continue
+      seen.add(material)
+      if (material.map !== undefined && material.map !== null && !textureMostlyOpaque(material.map)) continue
+      material.transparent = false
+      material.depthWrite = true
+      material.userData.viewerSolidified = true
+    }
+  })
+}
+
+/** Whether fewer than 1% of a texture's texels are fully transparent, sampled through a small canvas. */
+function textureMostlyOpaque(texture) {
+  const image = texture.image
+  if (image === undefined || image === null) return true
+  const size = 64
+  const canvas = textureMostlyOpaque.canvas ??= document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  if (typeof canvas.getContext !== 'function') return true
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (context === null || typeof context.drawImage !== 'function') return true
+  context.clearRect(0, 0, size, size)
+  context.drawImage(image, 0, 0, size, size)
+  const data = context.getImageData(0, 0, size, size).data
+  let clear = 0
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 128) clear++
+  return clear / (size * size) < 0.01
+}
+
 /** A bare point-cloud geometry (XYZ, faceless PLY) becomes points sized to the model by the viewer. */
 function pointsModel(geometry) {
   if (!geometry?.attributes?.position || geometry.attributes.position.count === 0) throw failure('empty')
@@ -382,6 +425,7 @@ export async function loadModel({ data, path, sessionId, readRelated, addResourc
   let parsed
   try {
     parsed = await parseFormat({ format, buffer, text, manager, materialCreator })
+    solidifyOpaqueMaterials(parsed.root)
   } catch (error) {
     if (error?.code === 'aborted') throw error
     if (error?.code) throw error

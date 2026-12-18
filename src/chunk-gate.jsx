@@ -4,7 +4,27 @@
  * the three.js chunk (`client.3d.js`) is requested only once a 3D body first
  * mounts; a failed request can be retried without reloading the page.
  */
-import { useEffect, useState } from 'react'
+import { Component, useEffect, useState } from 'react'
+
+/** Last-resort boundary: a render fault in a body becomes a retryable status instead of a crashed slot entry. */
+export class BodyBoundary extends Component {
+  state = { error: null }
+
+  static getDerivedStateFromError(error) { return { error } }
+
+  render() {
+    const { error } = this.state
+    if (error === null) return this.props.children
+    return (
+      <div className="dsh3d-gate" role="alert">
+        <style>{GATE_CSS}</style>
+        <span>{this.props.t('error.viewer')}</span>
+        <code>{String(error?.message ?? error)}</code>
+        <button type="button" className="dsh3d-retry" onClick={() => this.setState({ error: null })}>{this.props.t('retry')}</button>
+      </div>
+    )
+  }
+}
 
 /** Exports of the chunk, kept for the page lifetime once they arrived. */
 let shared = null

@@ -123,11 +123,23 @@ export function Model3DBody(props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => { viewerRef.current?.setTheme(colorScheme) }, [colorScheme])
-  useEffect(() => { viewerRef.current?.setAutoRotate(flags.rotate) }, [flags.rotate])
-  useEffect(() => { viewerRef.current?.setWireframe(flags.wireframe) }, [flags.wireframe])
-  useEffect(() => { viewerRef.current?.setGrid(flags.grid) }, [flags.grid])
-  useEffect(() => { viewerRef.current?.setAnimation(flags.animate) }, [flags.animate])
+  // A throwing effect or handler would take the whole slot entry down with it (the tab goes blank
+  // until reload), so every viewer call reports through state instead of throwing into React.
+  const [viewerError, setViewerError] = useState(null)
+  const apply = useCallback((operation) => {
+    try {
+      const viewer = viewerRef.current
+      if (viewer) operation(viewer)
+    } catch (error) {
+      console.error('[dsh-3d-viewer]', error)
+      setViewerError(String(error?.message ?? error))
+    }
+  }, [])
+  useEffect(() => { apply((viewer) => viewer.setTheme(colorScheme)) }, [colorScheme, apply])
+  useEffect(() => { apply((viewer) => viewer.setAutoRotate(flags.rotate)) }, [flags.rotate, apply])
+  useEffect(() => { apply((viewer) => viewer.setWireframe(flags.wireframe)) }, [flags.wireframe, apply])
+  useEffect(() => { apply((viewer) => viewer.setGrid(flags.grid)) }, [flags.grid, apply])
+  useEffect(() => { apply((viewer) => viewer.setAnimation(flags.animate)) }, [flags.animate, apply])
 
   useEffect(() => {
     const viewer = viewerRef.current
@@ -213,6 +225,13 @@ export function Model3DBody(props) {
           <h3>{t('error.parse', { format: FORMAT_LABEL[format] ?? format.toUpperCase() })}</h3>
         </div>
       )}
+      {viewerError !== null && (
+        <div className="dsh3d-status" data-tone="error" role="alert">
+          <h3>{t('error.viewer')}</h3>
+          <p><code>{viewerError}</code></p>
+          <button type="button" className="dsh3d-retry" onClick={() => setViewerError(null)}>{t('action.dismiss')}</button>
+        </div>
+      )}
       {state.status === 'failed' && failure && (
         <div className="dsh3d-status" data-tone="error" role="alert">
           <h3>{failure.title}</h3>
@@ -225,7 +244,7 @@ export function Model3DBody(props) {
       {state.status === 'ready' && stats && (
         <>
           <div className="dsh3d-toolbar" role="toolbar" aria-label={t('viewer.title')}>
-            <ToolbarButton icon={ICONS.reset} label={t('action.reset')} onClick={() => viewerRef.current?.resetView()} />
+            <ToolbarButton icon={ICONS.reset} label={t('action.reset')} onClick={() => apply((viewer) => viewer.resetView())} />
             <ToolbarButton icon={ICONS.rotate} label={t('action.rotate')} pressed={flags.rotate} onClick={() => toggle('rotate')} />
             <ToolbarButton icon={ICONS.wireframe} label={t('action.wireframe')} pressed={flags.wireframe} onClick={() => toggle('wireframe')} />
             <ToolbarButton icon={ICONS.grid} label={t('action.grid')} pressed={flags.grid} onClick={() => toggle('grid')} />

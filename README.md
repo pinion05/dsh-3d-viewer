@@ -6,7 +6,7 @@
 
 [![Platform: DSH Web plugin](https://img.shields.io/badge/platform-DSH_Web_plugin-2563eb)](https://github.com/pinion05/dsh-3d-viewer)
 [![DSH: ^0.3.0-rc.3](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-1f6feb)](./package.json)
-[![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-blue)](../../releases)
+[![Version: 1.0.1](https://img.shields.io/badge/version-1.0.1-blue)](../../releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![Formats: 12](https://img.shields.io/badge/formats-12-8b5cf6)](#-supported-formats)
 
@@ -164,6 +164,13 @@ locale/             Plugin Manager titles (en, ko, zh, ja)
 
 **설치**: Plugins → Add plugin 에 `github:pinion05/dsh-3d-viewer` 입력 (빌드 산물 포함이라 빌드 불필요). 수동 설치는 위의 Manual 항목 참조.
 **한계**: KTX2 압축 텍스처·STEP/IGES 미지원, 워크스페이스 읽기 상한(기본 32 MiB) 초과 파일은 미리보기가 거부.
+
+## 📝 Versions
+
+- **1.0.1** (2026-12-19)
+  - Surfaces no longer look transparent or torn on Sketchfab-style exports: materials declared `alphaMode: BLEND` whose pixels are actually opaque (fully transparent texels under 1%) are drawn opaque again, with depth writes. Genuinely transparent models are untouched.
+  - Toggling **Play animation** while a clip plays no longer blanks the tab until reload (`AnimationAction` has no `pause()`); every viewer call now reports through a dismissable status instead of throwing into React, a body boundary offers Retry, and the frame loop survives a failing frame.
+- **1.0.0** (2026-12-18): first release, verified in the running Web GUI.
 
 ## 📄 License
 
