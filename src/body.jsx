@@ -91,9 +91,19 @@ function ToolbarButton({ icon, label, pressed, onClick, disabled }) {
  * @returns the viewer surface for the addressed model file.
  */
 export function Model3DBody(props) {
-  const { content, resourceAddress, readRelated, addResource, t, useTabInfo, useTheme } = props
-  const { tab } = useTabInfo()
-  const colorScheme = useTheme((theme) => theme.active?.colorScheme === 'dark' ? 'dark' : 'light')
+  const {
+    content, resourceAddress, readRelated, addResource, t,
+    // The native document-preview and tab seats inject these slot props. The
+    // better-sidebar file-viewer seat has no tab/theme hooks: it supplies the
+    // document lifetime signal and the resolved colour scheme itself.
+    useTabInfo, useTheme, signal: lifeSignal, colorScheme: colorSchemeProp, sessionId: sessionIdProp,
+  } = props
+  const tab = useTabInfo === undefined ? undefined : useTabInfo().tab
+  const themedColorScheme = useTheme === undefined
+    ? undefined
+    : useTheme((theme) => theme.active?.colorScheme === 'dark' ? 'dark' : 'light')
+  const colorScheme = colorSchemeProp ?? themedColorScheme ?? 'light'
+  const tabSignal = lifeSignal ?? tab?.signal
   const file = useMemo(() => sessionFileOf(resourceAddress), [resourceAddress])
   const path = file?.path ?? ''
   const format = suffixOf(path)
@@ -146,8 +156,10 @@ export function Model3DBody(props) {
     if (viewer === null || data === undefined) return undefined
     const id = ++generation.current
     const controller = new AbortController()
-    const signal = AbortSignal.any([controller.signal, tab.signal])
-    const sessionId = file?.sessionId ?? props.sessionId
+    const signal = tabSignal === undefined
+      ? controller.signal
+      : AbortSignal.any([controller.signal, tabSignal])
+    const sessionId = file?.sessionId ?? sessionIdProp
     let model = null
     setState({ status: 'parsing' })
     setProgress(null)

@@ -6,7 +6,7 @@
 
 [![Platform: DSH Web plugin](https://img.shields.io/badge/platform-DSH_Web_plugin-2563eb)](https://github.com/pinion05/dsh-3d-viewer)
 [![DSH: ^0.3.0-rc.3](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-1f6feb)](./package.json)
-[![Version: 1.0.1](https://img.shields.io/badge/version-1.0.1-blue)](../../releases)
+[![Version: 1.1.0](https://img.shields.io/badge/version-1.1.0-blue)](../../releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![Formats: 12](https://img.shields.io/badge/formats-12-8b5cf6)](#-supported-formats)
 
@@ -78,6 +78,12 @@ github:pinion05/dsh-3d-viewer
 
 The build outputs are committed, so the install needs no build step; approve the prompt, then reload the page if the Plugins page asks for it.
 
+Or from a shell, without the Plugins page:
+
+```bash
+dsh plugin --profile web add https://github.com/pinion05/dsh-3d-viewer.git
+```
+
 ### Manual (linked directory)
 
 ```bash
@@ -92,17 +98,11 @@ git clone https://github.com/pinion05/dsh-3d-viewer.git ~/dsh-3d-viewer
 
 ### Together with `dsh-better-sidebar`
 
-`dsh-better-sidebar`'s editor claims **every** file address (`dsh-resource://file/**`) at the `extension` band, which is why it shows "This file type cannot be previewed" for models. DSH ranks the types claiming an address by **band → matched-pattern length → registration order**, so this plugin does not disable anything — it simply outranks that editor for 3D suffixes:
+When `dsh-better-sidebar` is installed, this plugin registers a **file viewer** through that plugin's public `ctx.betterSidebar.registerFileViewer` API. Opening a model from better-sidebar's Files tree (or a chat file link) renders it inside better-sidebar's browser editor tab: the editor's own header and reload button, plus this viewer's toolbar and details card. The viewer is listed in better-sidebar's file-previewer settings and can be switched off there.
 
-| Tab type | Pattern (matched length) | Band | Gets `.glb`? |
-|---|---|---|---|
-| **dsh-3d-viewer** `3d-model` | `dsh-resource://file/**/*.glb` (28) | extension | **yes — longer pattern wins** |
-| better-sidebar editor | `dsh-resource://file/**` (22) | extension | only when no 3D viewer is registered |
-| built-in document preview | `dsh-resource://file/[\s\S]+` | fallback | no — lower band |
+While that viewer is registered, this plugin's own DSH tab type stands down, so better-sidebar keeps owning the file tab. Without better-sidebar (or if its service is switched off) the plugin falls back to its native DSH tab type, which claims 3D file addresses at the `extension` band with whole-address globs (`dsh-resource://file/**/*.glb`, …). A type that names the file kind outranks the built-in document preview (`fallback` band); if another plugin holds all file addresses at the same band, the longer matched pattern wins. Nothing is disabled, and every other file opens exactly as before.
 
-better-sidebar itself hands a file to the native surface whenever the first candidate is not its editor, so every other file keeps opening exactly as before.
-
-<sub>Already-open editor tabs keep the type chosen at open time — close and reopen the model once after installing.</sub>
+<sub>Already-open tabs keep the view chosen at open time — close and reopen the model once after installing or updating.</sub>
 
 ## 🖱 Usage
 
@@ -115,9 +115,10 @@ better-sidebar itself hands a file to the native surface whenever the first cand
 
 For plugin authors curious about the wiring:
 
-- **Tab type** — `ctx.sidebarRightTabs.register({ kind: '3d-model', patterns: ['dsh-resource://file/**/*.glb', …], priority: 'extension' })`. A type that names the file kind outranks both the built-in document preview (`fallback`) and editor plugins holding all addresses in the same band; ranking is band → matched-pattern length → registration order.
+- **better-sidebar viewer** — when `ctx.betterSidebar` is available, `registerFileViewer({ id, exts, fetchStrategy: 'custom', load, component })` is registered inside `ctx.inject(['betterSidebar'], …)`. The loader reads the model through `remote.workspaceFiles.readBytes` and the component renders the same lazy body; the viewer's theme subscription follows `theme/change`. Cleanup happens when the service or this plugin goes away.
+- **Tab type** — without better-sidebar, `ctx.sidebarRightTabs.register({ kind: '3d-model', patterns: ['dsh-resource://file/**/*.glb', …], priority: 'extension' })`. A type that names the file kind outranks the built-in document preview (`fallback`) and editor plugins holding all addresses in the same band; ranking is band → matched-pattern length → registration order.
 - **Document preview implementation** under the same id (`ctx.documentPreviews.register`, `loading: 'bytes-complete'`), so the built-in preview uses the same body where it owns the address.
-- **Lazy package-local chunk** — `client.js` (13 KB) registers the bodies and requests `client.3d.js` (three.js + loaders + Draco/Meshopt decoders) through `require.async` on first use; the module system serves it from the package directory.
+- **Lazy package-local chunk** — `client.js` (16 KB) registers the bodies and requests `client.3d.js` (three.js + loaders + Draco/Meshopt decoders) through `require.async` on first use; the module system serves it from the package directory.
 - **Side files** — the body pre-scans glTF manifests and MTL files, reads references through `remote.workspaceFiles.readBytes({ baseFile })`, publishes Blob URLs, and maps them synchronously with a `LoadingManager` URL modifier; each read file is registered as a preview dependency so the tab auto-refreshes.
 - **Theme** — colours come from `--dsw-alias-*` tokens, composited over the backdrop, so the grid and default material follow light/dark.
 
@@ -160,13 +161,15 @@ locale/             Plugin Manager titles (en, ko, zh, ja)
 - glTF 외부 버퍼·텍스처, OBJ 재질 라이브러리와 텍스처를 모델 폴더에서 읽고 변경 감시 · Draco/Meshopt 추가 다운로드 없이 디코딩
 - three.js 청크는 3D 파일을 처음 열 때만 로드, 사용하지 않을 때 GPU 사용 0, 라이트/다크 테마 연동
 
-**dsh-better-sidebar 설치 환경**: 에디터가 모든 파일을 잡지만, DSH 순위 규칙(밴드 → 매칭 패턴 길이 → 등록 순)에서 이 플러그인의 `dsh-resource://file/**/*.glb` 같은 접미사별 패턴이 더 길어 **3D 파일만 이 뷰어가 1순위**로 열립니다. 다른 파일은 그대로 에디터로 가며, 설치 후 이미 열린 모델 탭은 닫고 다시 여세요.
+**dsh-better-sidebar 설치 환경**: 이 플러그인은 better-sidebar의 공개 `registerFileViewer` API로 3D 파일 뷰어를 등록하므로, 모델이 better-sidebar 에디터 탭 안에서 열리고 설정 목록에서 켜고 끌 수 있습니다. 그동안 자체 DSH 탭 타입은 양보합니다. better-sidebar가 없으면 네이티브 탭 타입으로 대체합니다. 설치·업데이트 후 이미 열린 탭은 닫고 다시 여세요.
 
 **설치**: Plugins → Add plugin 에 `github:pinion05/dsh-3d-viewer` 입력 (빌드 산물 포함이라 빌드 불필요). 수동 설치는 위의 Manual 항목 참조.
 **한계**: KTX2 압축 텍스처·STEP/IGES 미지원, 워크스페이스 읽기 상한(기본 32 MiB) 초과 파일은 미리보기가 거부.
 
 ## 📝 Versions
 
+- **1.1.0** (2026-12-23)
+  - Integrates with `dsh-better-sidebar`: registers a 3D file viewer through its public `registerFileViewer` API when that plugin is present, and renders in its editor tab. Without better-sidebar the native DSH tab and document-preview seats remain.
 - **1.0.1** (2026-12-19)
   - Surfaces no longer look transparent or torn on Sketchfab-style exports: materials declared `alphaMode: BLEND` whose pixels are actually opaque (fully transparent texels under 1%) are drawn opaque again, with depth writes. Genuinely transparent models are untouched.
   - Toggling **Play animation** while a clip plays no longer blanks the tab until reload (`AnimationAction` has no `pause()`); every viewer call now reports through a dismissable status instead of throwing into React, a body boundary offers Retry, and the frame loop survives a failing frame.
