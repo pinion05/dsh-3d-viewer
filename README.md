@@ -98,6 +98,8 @@ git clone https://github.com/pinion05/dsh-3d-viewer.git ~/dsh-3d-viewer
 
 ### Together with `dsh-better-sidebar`
 
+<img src="docs/verify/better-sidebar-integration.png" width="860" alt="The viewer inside a dsh-better-sidebar editor tab: four model tabs, the three.js toolbar and the DamagedHelmet details card">
+
 When `dsh-better-sidebar` is installed, this plugin registers a **file viewer** through that plugin's public `ctx.betterSidebar.registerFileViewer` API. Opening a model from better-sidebar's Files tree (or a chat file link) renders it inside better-sidebar's browser editor tab: the editor's own header and reload button, plus this viewer's toolbar and details card. The viewer is listed in better-sidebar's file-previewer settings and can be switched off there.
 
 While that viewer is registered, this plugin's own DSH tab type stands down, so better-sidebar keeps owning the file tab. Without better-sidebar (or if its service is switched off) the plugin falls back to its native DSH tab type, which claims 3D file addresses at the `extension` band with whole-address globs (`dsh-resource://file/**/*.glb`, …). A type that names the file kind outranks the built-in document preview (`fallback` band); if another plugin holds all file addresses at the same band, the longer matched pattern wins. Nothing is disabled, and every other file opens exactly as before.
@@ -170,6 +172,7 @@ locale/             Plugin Manager titles (en, ko, zh, ja)
 
 - **1.1.0** (2026-12-23)
   - Integrates with `dsh-better-sidebar`: registers a 3D file viewer through its public `registerFileViewer` API when that plugin is present, and renders in its editor tab. Without better-sidebar the native DSH tab and document-preview seats remain.
+  - Verified in an isolated DSH 0.3.0-rc.3 profile with `dsh-better-sidebar` 0.35.1 and again without it: GLB, GLTF, OBJ (+MTL+PNG), STL, PLY, XYZ, animation toggling and Draco decoding exercised; the Sketchfab `alphaMode: BLEND` surface issue and the animation-toggle blank-tab issue are covered by the 1.0.1 fixes.
 - **1.0.1** (2026-12-19)
   - Surfaces no longer look transparent or torn on Sketchfab-style exports: materials declared `alphaMode: BLEND` whose pixels are actually opaque (fully transparent texels under 1%) are drawn opaque again, with depth writes. Genuinely transparent models are untouched.
   - Toggling **Play animation** while a clip plays no longer blanks the tab until reload (`AnimationAction` has no `pause()`); every viewer call now reports through a dismissable status instead of throwing into React, a body boundary offers Retry, and the frame loop survives a failing frame.
